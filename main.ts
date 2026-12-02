@@ -78,6 +78,9 @@ const LATE_PROBE_MIN_TRADES = 12;
 const PROBE_AMT = 125_000_000n;
 // Transition spacing: one $125 chunk every 2 bars.
 const SPACING = 2;
+// Minimum spend per buy order ($100 in quote units): below this, a chunk
+// is not worth placing — its impact and fee overhead outweigh the signal.
+const MIN_SPEND = 100_000_000n;
 // Wide enough that a normal 1-minute move never trips it, tight enough to
 // refuse a fill after a real gap.
 const MAX_SLIPPAGE_BPS = 200;
@@ -196,7 +199,7 @@ await runBars({
             const room = state.weightRoom(s);
             const amt = CHUNK < room ? CHUNK : room;
             const spend = amt < cashLeft ? amt : cashLeft;
-            if (spend >= 100_000_000n) {
+            if (spend >= MIN_SPEND) {
               orders.push({ side: 'buy', symbol: s, notional_quote_units: spend, max_slippage_bps: MAX_SLIPPAGE_BPS });
               cashLeft -= spend;
               a.chunks += 1;
@@ -216,7 +219,7 @@ await runBars({
           const room = state.weightRoom(s);
           const amt = CHUNK < room ? CHUNK : room;
           const spend = amt < cashLeft ? amt : cashLeft;
-          if (spend >= 100_000_000n) {
+          if (spend >= MIN_SPEND) {
             orders.push({ side: 'buy', symbol: s, notional_quote_units: spend, max_slippage_bps: MAX_SLIPPAGE_BPS });
             cashLeft -= spend;
             a.chunks += 1;
